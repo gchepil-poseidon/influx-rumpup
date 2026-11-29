@@ -225,3 +225,14 @@ Redacted масштаб: приблизно 5 000 значень `asset_id`, о�
 Далі — [урок 6 про InfluxQL](LEARNING_PLAN.md#урок-6-influxql-як-читати-тільки-потрібні-дані).
 
 [HTTP API Enterprise v1](https://docs.influxdata.com/enterprise_influxdb/v1/api/all-endpoints/) · [`/query`](https://docs.influxdata.com/enterprise_influxdb/v1/api/query/) · [`INTO` і `GROUP BY`](https://docs.influxdata.com/enterprise_influxdb/v1/query_language/explore-data/#the-into-clause) · [Код клієнта `node-influx`](https://node-influx.github.io/file/src/index.js.html)
+
+## Урок 6. InfluxQL: як читати тільки потрібні дані — пройдено 2026-11-28 (концептуально)
+
+[Конспект уроку та синтетичні дані](lessons/06-influxql-safe-reads.md).
+
+- На синтетичному `oil_quality` розібрали запит з одним `modelId`, одним полем `qw_s0mag_raw` і 30-хвилинним діапазоном. `GROUP BY time(5m)` позначає вікно часом його початку, `fill(null)` показує прогалини, а групування за `modelId` дає окрему лінію для кожного сенсора.
+- Розібрали `LIMIT`, `SLIMIT`, обсяг вибірки з regex і доставку відповіді через `chunked`. На прикладі інциденту з `SELECT * … LIMIT 1` відокремили розмір відповіді від роботи рушія. Для оцінки плану спочатку звужуємо час, сенсори й поля, бо навіть `EXPLAIN` витрачає ресурси.
+- У вправі з денним `SELECT … INTO` правильно визначили, що без `modelId` у `GROUP BY` залишиться одна спільна точка за добу без цього тегу. Фактичний запис та перевірка через `SHOW TAG KEYS` на локальному стенді ще попереду.
+- Фінальна перевірка пройдена. Для аларму «середнє за 5 хвилин вище порога» поріг перевіряємо після `MEAN()`. Умова `WHERE` за полем відбирає сирі точки до розрахунку.
+
+Джерела Enterprise v1: [фільтри, групування і `INTO`](https://docs.influxdata.com/enterprise_influxdb/v1/query_language/explore-data/), [`EXPLAIN`](https://docs.influxdata.com/enterprise_influxdb/v1/query_language/spec/#explain), [параметри `/query`](https://docs.influxdata.com/enterprise_influxdb/v1/api/query/).
