@@ -109,13 +109,15 @@
 
 **Критерій:** перед bulk write можна оцінити points/sec, payload size, кількість shards, нових series та поведінку при timeout.
 
-### Урок 5. Node.js client у нашій версійній реальності
+### Урок 5. HTTP API InfluxDB v1 і наш Node.js client
 
-**Питання:** як наш бекенд насправді говорить з Cloud 1 і де він створює або втрачає навантаження?
+**Питання:** що вміє HTTP API Cloud 1 / Enterprise v1 і як наш Node.js-клієнт ним користується?
 
 Уточнено 2026-11-25 з коду: бекенд використовує v1-клієнт npm `influx` (node-influx 5.12), а не v2 `@influxdata/influxdb-client`. Деталі — у [карті системи](notes/system-map.md#підключення-з-бекенду-з-коду-2026-11-25).
 
-- клієнт, wire protocol та database engine — різні рівні; node-influx → `/write` + `/query` (InfluxQL);
+- клієнт, HTTP API і TSM engine — різні рівні;
+- `POST /write` приймає line protocol. `GET /query` читає дані й метадані, а для команд InfluxQL зі зміною стану API передбачає `POST /query`;
+- `GET /ping` перевіряє відповідь HTTP-сервісу. Enterprise v1 також документує `/debug/vars`, `/debug/pprof` і `/shard-status` для діагностики. Доступ до них залежить від версії, конфігурації та того, що відкрито на Cloud 1;
 - pool: `requestTimeout`, `maxRetries`, backoff і чому з одним хостом ретраї не працюють;
 - три власні in-memory буфери: batch size, умови флашу, відкидання batch при помилці, безмежний retry у bulk;
 - кілька інстансів App Engine = кілька незалежних буферів і cron-процесів;
@@ -123,9 +125,11 @@
 - auth і конфігурація без hardcoded secrets;
 - для довідки: v2 client і `/api/v2/write` на 1.8+ (`bucket` → `database/retention-policy`) — лише як шлях міграції.
 
-**Практика:** розібрати `influxBatchWriter` і pool node-influx, позначити всі параметри, що впливають на навантаження та втрату даних, і запропонувати безпечнішу політику помилок.
+**Практика:** зіставити запуск бекенду, запис синтетичної телеметрії та читання графіка з HTTP-методом і шляхом. Далі розібрати `influxBatchWriter` і pool node-influx та пояснити, що станеться з batch після timeout.
 
-**Критерій:** жоден приклад із документації v2 не переноситься на Cloud 1 без перевірки endpoint і semantics.
+**Критерій:** можна пояснити, який HTTP-запит робить клієнт, де виконуються команди InfluxQL і хто відповідає за batching, обробку помилок і повтори.
+
+[Каталог HTTP API Enterprise v1](https://docs.influxdata.com/enterprise_influxdb/v1/api/all-endpoints/) · [Правила для `/query`](https://docs.influxdata.com/enterprise_influxdb/v1/api/query/)
 
 ### Урок 6. InfluxQL: як читати тільки потрібні дані
 
@@ -140,6 +144,8 @@
 - чому `LIMIT` результату не завжди обмежує всю виконану роботу.
 
 **Практика:** побудувати запит поступово — від однієї години й однієї series до необхідного production range.
+
+На синтетичних даних доповнити денну агрегацію `SELECT … INTO` та перевірити, чи зберігся `modelId` як tag.
 
 **Критерій:** кожен запит має явний time bound, селективний series filter та виправдану resolution.
 
@@ -225,7 +231,7 @@
 3. Урок 7 — розбір дворічного запиту на концептуальному рівні.
 4. Урок 3 — cardinality та схема.
 5. Урок 4 — write path і bulk writes.
-6. Урок 5 — ваш Node.js client.
+6. Урок 5 — HTTP API Cloud 1 і ваш Node.js client.
 7. Уроки 6, 8, 9 — запити, downsampling та operations.
 
 Урок 0 збираємо поступово, не затримуючи теорію: достатньо redacted прикладів, без production credentials.
@@ -274,7 +280,7 @@
 | 2. Модель InfluxDB v1 | Пройдено 2026-11-24 | `lessons/02-influxdb-v1-data-model.md`, результати в `progress.md` |
 | 3. Schema і cardinality | Пройдено 2026-11-24 | [Результати практики](progress.md#урок-3-теги-поля-і-cardinality--пройдено-2026-11-24) |
 | 4. Write path | Пройдено 2026-11-25 (теоретично) | [`lessons/04-write-path.md`](lessons/04-write-path.md), результати в `progress.md` |
-| 5. Node.js client | Не розпочато | |
+| 5. HTTP API і Node.js client | Пройдено 2026-11-28 | [Конспект](lessons/05-http-api-and-nodejs.md), результат вправи в `progress.md` |
 | 6. InfluxQL | Не розпочато | |
 | 7. Query cost | Пройдено 2026-11-25 (концептуально, практика з `EXPLAIN` відкладена) | [`lessons/07-query-cost.md`](lessons/07-query-cost.md), результати в `progress.md` |
 | 8. Retention і downsampling | Не розпочато | |

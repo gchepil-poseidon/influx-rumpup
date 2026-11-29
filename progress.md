@@ -208,3 +208,20 @@ Redacted масштаб: приблизно 5 000 значень `asset_id`, о�
 - Користувач просить менше ручної арифметики й більше концептуальних висновків. Розрахунки давати готовими, а перевіряти розуміння одиниць.
 
 Джерела Enterprise v1: [write API і коди відповіді](https://docs.influxdata.com/enterprise_influxdb/v1/guides/write_data/#http-response-summary), [line protocol](https://docs.influxdata.com/enterprise_influxdb/v1/write_protocols/line_protocol_reference/), [backfill і shard duration](https://docs.influxdata.com/enterprise_influxdb/v1/concepts/schema_and_data_layout/#shard-group-duration-for-backfilling), [historical data FAQ](https://docs.influxdata.com/enterprise_influxdb/v1/troubleshooting/frequently-asked-questions/#what-are-the-configuration-recommendations-and-schema-guidelines-for-writing-sparse-historical-data), [write consistency і hinted handoff](https://docs.influxdata.com/enterprise_influxdb/v1/concepts/clustering/#write-consistency), [`write-timeout`](https://docs.influxdata.com/enterprise_influxdb/v1/administration/configure/config-data-nodes/#write-timeout).
+
+## Урок 5. HTTP API InfluxDB v1 і наш Node.js client — пройдено 2026-11-28
+
+Формат — інтерактивне пояснення та міні-вправа. [Конспект уроку](lessons/05-http-api-and-nodejs.md).
+
+- `POST /write` приймає line protocol. Через `/query` сервер виконує InfluxQL для даних, метаданих і адміністрування. Для `SELECT … INTO` і команд зі зміною стану API передбачає `POST /query`.
+- `/ping` перевіряє відповідь HTTP-сервісу. `/debug/vars`, `/debug/pprof` і `/shard-status` задокументовані для Enterprise v1. Їхню доступність на цьому Cloud 1 не перевіряли.
+- У `node-influx` методи `writePoints()`, `query()`, `getDatabaseNames()`, `createDatabase()` і `ping()` відповідають різним HTTP-запитам. `setupInflux()` читає список баз і за потреби створює базу через той самий шлях `/query`.
+- Міні-вправа на `oil_quality`: правильно вибрано `POST /write` для batch, `GET /query` для читання та `POST /query` для `SELECT … INTO`. Уточнили порядок `measurement,tags fields timestamp`, точну назву `modelId` і обидві межі через колонку `time`.
+- Для `SELECT … INTO` розібрали запис за добу в окремий measurement і збереження `modelId` як tag через `GROUP BY`. Синтаксис закріпимо в уроці 6, автоматизацію через continuous queries пройдемо в уроці 8.
+- Пояснили, чому після таймауту з одним хостом `maxRetries` не гарантує повтору, і як основний та bulk writer по-різному обробляють збій. Цю частину пройшли на рівні загальної моделі.
+- Попередньо зіставили код із InfluxDB 3 Cloud Dedicated. Запис line protocol і звичайні читання InfluxQL можна перевірити через сумісний API v1. `SELECT … INTO`, `CREATE RETENTION POLICY`, `DELETE` і `DROP SERIES` потребують нового підходу. Для тесту сумісності writer’а варто перевірити токен, precision, мапінг `db/rp` та відповідь `201` на частковий запис. Повний розбір міграції лишається уроком 11. [Сумісність v1](https://docs.influxdata.com/influxdb3/cloud-dedicated/guides/api-compatibility/v1/) · [Write API Cloud Dedicated](https://docs.influxdata.com/influxdb3/cloud-dedicated/api/data-api/write-data/)
+- Для історії з 2017 року порівняли експорт або backup із вивантаженням через `/query` по часових вікнах. Оцінка для 1 ТБ у конспекті розрахункова. Фактичний темп залежить від обсягу line protocol і пропускної здатності обох кластерів.
+
+Далі — [урок 6 про InfluxQL](LEARNING_PLAN.md#урок-6-influxql-як-читати-тільки-потрібні-дані).
+
+[HTTP API Enterprise v1](https://docs.influxdata.com/enterprise_influxdb/v1/api/all-endpoints/) · [`/query`](https://docs.influxdata.com/enterprise_influxdb/v1/api/query/) · [`INTO` і `GROUP BY`](https://docs.influxdata.com/enterprise_influxdb/v1/query_language/explore-data/#the-into-clause) · [Код клієнта `node-influx`](https://node-influx.github.io/file/src/index.js.html)
