@@ -40,6 +40,12 @@ The practical outcome is to reduce incidents where schemas, writes, queries, ret
 - Always verify that a result applies to Cloud 1 / Enterprise v1 before using it.
 - Cite the relevant documentation URL in lesson notes and recommendations.
 
+## Course notes and follow-up
+
+- [InfluxQL cheat sheet for Cloud 1 / Enterprise v1](INFLUXQL_CHEATSHEET.md)
+- [Lesson 8 TODO for auditing InfluxQL in the work backend](notes/todo-influxql-backend-audit.md)
+- [Lesson 8 progress and remaining practice](progress.md#наступні-кроки-після-уроку-8)
+
 ## Key references
 
 - Platform and version guide: https://docs.influxdata.com/platform/

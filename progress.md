@@ -237,9 +237,15 @@ Redacted масштаб: приблизно 5 000 значень `asset_id`, о�
 
 Джерела Enterprise v1: [фільтри, групування і `INTO`](https://docs.influxdata.com/enterprise_influxdb/v1/query_language/explore-data/), [`EXPLAIN`](https://docs.influxdata.com/enterprise_influxdb/v1/query_language/spec/#explain), [параметри `/query`](https://docs.influxdata.com/enterprise_influxdb/v1/api/query/).
 
-## Урок 8. Retention policies, continuous queries і downsampling — у процесі
+## Урок 8. Retention policies, continuous queries і downsampling — пройдено 2026-11-29 (теоретично)
 
 - На синтетичних даних з уроку 6 розібрали різницю між розрахунком у CQ і строком зберігання в RP, видалення цілої shard group від її кінцевої межі, окрему RP для денних агрегатів та запізнілі точки в межах і поза межами `RESAMPLE FOR`.
 - Порівняли `DIFFERENCE`, `ELAPSED`, `DERIVATIVE`, `MOVING_AVERAGE` і `CUMULATIVE_SUM`. Для простого ковзного середнього на `N` значень запізніла вставка може зачепити до `N−1` наступних результатів. Для накопиченої суми її вплив може тривати до кінця ряду. [Функції InfluxQL Enterprise v1](https://docs.influxdata.com/enterprise_influxdb/v1/query_language/functions/)
-- Ще попереду `REPLICATION`, рішення про потребу в погодинних агрегатах і лабораторна перевірка короткої raw retention та дворічної історії. Потрібно звірити значення денного агрегату, збереження тегу сенсора й оновлення результату після запізнілої точки. [План уроку 8](LEARNING_PLAN.md#урок-8-retention-policies-continuous-queries-і-downsampling)
-- Окреме завдання для робочого комп’ютера — [інвентаризація використань InfluxQL у бекенді](notes/todo-influxql-backend-audit.md).
+- Розрізнили `DURATION` (строк зберігання), `SHARD DURATION` (часовий проміжок групи) і `REPLICATION` (кількість копій у кластері). Для синтетичного прикладу обрали `raw_14d` для детальних графіків і `daily_2y` для дворічної історії. Погодинний рівень має сенс, якщо дашборд потребує внутрішньодобової деталізації або часто й дорого обчислює її з raw. [Retention policies Enterprise v1](https://docs.influxdata.com/enterprise_influxdb/v1/query_language/manage-database/#retention-policy-management)
+- Розібрали, як `RESAMPLE EVERY` задає частоту запусків, а `FOR` — глибину повторного читання. Поки raw доступні, добу поза вікном CQ можна окремо перерахувати через обмежений `SELECT … INTO`. Фінальну перевірку пройдено: збільшення `FOR` не повертає видалені точки, а вже записаний денний агрегат має окремий строк зберігання. [Continuous queries Enterprise v1](https://docs.influxdata.com/enterprise_influxdb/v1/query_language/continuous_queries/)
+- Підсумкові таблиці функцій і конструкцій зібрано в [шпаргалці InfluxQL](INFLUXQL_CHEATSHEET.md).
+
+### Наступні кроки після уроку 8
+
+- [ ] На робочому комп’ютері виконати [TODO з аудиту InfluxQL у бекенді](notes/todo-influxql-backend-audit.md). Результат має містити каталог функцій із посиланнями на код і розбір запитів для smoothing, алармів та історичних перерахунків.
+- [ ] На окремій практичній сесії відтворити схему `raw_14d` → `daily_2y` на синтетичних даних. Перевірити `modelId` через `SHOW TAG KEYS`, одне денне значення на сенсор і оновлення (без дубля) з `18.5` до `22.8` після запізнілої точки. Локальний стенд запускати за окремим запитом.
