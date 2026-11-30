@@ -236,3 +236,10 @@ Redacted масштаб: приблизно 5 000 значень `asset_id`, о�
 - Фінальна перевірка пройдена. Для аларму «середнє за 5 хвилин вище порога» поріг перевіряємо після `MEAN()`. Умова `WHERE` за полем відбирає сирі точки до розрахунку.
 
 Джерела Enterprise v1: [фільтри, групування і `INTO`](https://docs.influxdata.com/enterprise_influxdb/v1/query_language/explore-data/), [`EXPLAIN`](https://docs.influxdata.com/enterprise_influxdb/v1/query_language/spec/#explain), [параметри `/query`](https://docs.influxdata.com/enterprise_influxdb/v1/api/query/).
+
+## Урок 8. Retention policies, continuous queries і downsampling — у процесі
+
+- На синтетичних даних з уроку 6 розібрали різницю між розрахунком у CQ і строком зберігання в RP, видалення цілої shard group від її кінцевої межі, окрему RP для денних агрегатів та запізнілі точки в межах і поза межами `RESAMPLE FOR`.
+- Порівняли `DIFFERENCE`, `ELAPSED`, `DERIVATIVE`, `MOVING_AVERAGE` і `CUMULATIVE_SUM`. Для простого ковзного середнього на `N` значень запізніла вставка може зачепити до `N−1` наступних результатів. Для накопиченої суми її вплив може тривати до кінця ряду. [Функції InfluxQL Enterprise v1](https://docs.influxdata.com/enterprise_influxdb/v1/query_language/functions/)
+- Ще попереду `REPLICATION`, рішення про потребу в погодинних агрегатах і лабораторна перевірка короткої raw retention та дворічної історії. Потрібно звірити значення денного агрегату, збереження тегу сенсора й оновлення результату після запізнілої точки. [План уроку 8](LEARNING_PLAN.md#урок-8-retention-policies-continuous-queries-і-downsampling)
+- Окреме завдання для робочого комп’ютера — [інвентаризація використань InfluxQL у бекенді](notes/todo-influxql-backend-audit.md).
