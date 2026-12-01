@@ -283,7 +283,7 @@
 | 5. HTTP API і Node.js client | Пройдено 2026-11-28 | [Конспект](lessons/05-http-api-and-nodejs.md), результат вправи в `progress.md` |
 | 6. InfluxQL | Пройдено 2026-11-28 (концептуально) | [Конспект і вправа](lessons/06-influxql-safe-reads.md), локальний запуск `SELECT … INTO` попереду |
 | 7. Query cost | Пройдено 2026-11-25 (концептуально, практика з `EXPLAIN` відкладена) | [`lessons/07-query-cost.md`](lessons/07-query-cost.md), результати в `progress.md` |
-| 8. Retention і downsampling | Не розпочато | Короткий вступ до RP і continuous queries був в уроці 6 |
-| 9. Operations | Не розпочато | |
+| 8. Retention і downsampling | Пройдено 2026-11-29 (теоретично) | Результати й наступна практика в [`progress.md`](progress.md#урок-8-retention-policies-continuous-queries-і-downsampling--пройдено-2026-11-29-теоретично) |
+| 9. Operations | Пройдено 2026-11-30 з практикою в Chronograf | [Конспект](lessons/09-observability-and-incident-response.md) · [Результати](progress.md#урок-9-спостережуваність-та-incident-response) · [TODO з Oil Quality](notes/todo-oil-quality-write-load.md) |
 | 10. Workload review | Не розпочато | Є [карта writers і запитів](notes/system-map.md), окреме рев’ю попереду |
 | 11. Cloud 3 migration | Не розпочато | Сумісність v1 API й перенесення історії попередньо розглянули в [уроці 5](lessons/05-http-api-and-nodejs.md) |

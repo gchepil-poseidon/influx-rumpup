@@ -249,3 +249,16 @@ Redacted масштаб: приблизно 5 000 значень `asset_id`, о�
 
 - [ ] На робочому комп’ютері виконати [TODO з аудиту InfluxQL у бекенді](notes/todo-influxql-backend-audit.md). Результат має містити каталог функцій із посиланнями на код і розбір запитів для smoothing, алармів та історичних перерахунків.
 - [ ] На окремій практичній сесії відтворити схему `raw_14d` → `daily_2y` на синтетичних даних. Перевірити `modelId` через `SHOW TAG KEYS`, одне денне значення на сенсор і оновлення (без дубля) з `18.5` до `22.8` після запізнілої точки. Локальний стенд запускати за окремим запитом.
+
+## Урок 9. Спостережуваність та incident response
+
+Пройдено **2026-11-30** з практикою в Chronograf для Cloud 1 / Enterprise v1. [Конспект уроку](lessons/09-observability-and-incident-response.md)
+
+- Відкрили **InfluxDB Admin → Queries** і прочитали `Query`, `Duration` та `Status`. На знімку було видно службові `SHOW QUERIES`, які можуть потрапляти у власний результат. Вкладка показує активні запити на момент оновлення. Для завершених повільних запитів потрібні серверні записи за відповідний період. Chronograf Log Viewer шукає окремо зібрані логи в `syslog`. На перевіреному джерелі `prod.autogen` Log Viewer не знайшов цього measurement. [Список запитів у Chronograf](https://docs.influxdata.com/chronograf/v1/administration/managing-queries/) · [Slow-query logging](https://docs.influxdata.com/enterprise_influxdb/v1/troubleshooting/query_management/influxql_query_management/#log-queries-after)
+- Виконали `SHOW STATS FOR 'queryExecutor'` у Data Explorer. На фактичному знімку `queriesExecuted` було на одиницю більше за `queriesFinished`, а `queriesActive` дорівнювало 1. Розібрали, що `Past 1h` не обмежує `SHOW STATS`: активні запити видно в момент знімка, а накопичені лічильники рахуються від запуску процесу. Для частоти потрібна різниця між двома вимірами на тому самому вузлі або збережений графік Co-Monitor. [SHOW STATS в Enterprise v1](https://docs.influxdata.com/enterprise_influxdb/v1/administration/monitor/show-stats/) · [Метрики Query Executor](https://docs.influxdata.com/enterprise_influxdb/v1/administration/monitor/measurements-internal/#queryexecutor)
+- Зіставили сім днів метрик на Shell, Nextera й production. Розібрали різницю між RAM у відсотках та в ГБ, а також між запитами за секунду та точками запису за секунду на вузол. Shell показав вищий потік записів на вузол, ніж Nextera, за значно меншої кількості підключених пристроїв. Джерело різниці залишили як гіпотезу для перевірки. [Семиденна таблиця та піки](notes/todo-oil-quality-write-load.md#підсумок-за-сім-днів)
+
+### Відкриті перевірки
+
+- [ ] Простежити шлях OL-пристрою Shell у бекенді та порівняти надходження raw-точок із похідними й повторними записами. [TODO з Oil Quality](notes/todo-oil-quality-write-load.md)
+- [ ] Уточнити, чи доступні історичні slow-query логи для вашого Cloud 1 і чи ввімкнено `log-queries-after`.
