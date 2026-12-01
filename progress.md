@@ -260,5 +260,5 @@ Redacted масштаб: приблизно 5 000 значень `asset_id`, о�
 
 ### Відкриті перевірки
 
-- [ ] Простежити шлях OL-пристрою Shell у бекенді та порівняти надходження raw-точок із похідними й повторними записами. [TODO з Oil Quality](notes/todo-oil-quality-write-load.md)
-- [ ] Уточнити, чи доступні історичні slow-query логи для вашого Cloud 1 і чи ввімкнено `log-queries-after`.
+- [x] Простежити шлях OL-пристрою Shell у бекенді та порівняти надходження raw-точок із похідними й повторними записами. Зроблено статично 2026-12-01: сирі точки дають ~0,4–8 точок/с проти 30–50 на дашборді. Головна гіпотеза — smoothing `MOVING_AVERAGE … INTO`, ~110–900 перезаписаних points на кожен прогін сенсора. Зіставлення піків у часі ще відкрите. [Висновок](notes/todo-oil-quality-write-load.md#висновок-2026-12-01)
+- [x] Уточнити, чи доступні історичні slow-query логи для вашого Cloud 1 і чи ввімкнено `log-queries-after`. Відповідь користувача 2026-12-01: наш Cloud 1 не зберігає історичні slow-query логи, `log-queries-after` не ввімкнено. Увімкнути можна лише через support InfluxData. Доки цього немає, повільні запити видно тільки в моменті (Chronograf Queries, `SHOW QUERIES`) або з логів бекенду. [Slow-query logging](https://docs.influxdata.com/enterprise_influxdb/v1/troubleshooting/query_management/influxql_query_management/#log-queries-after)
