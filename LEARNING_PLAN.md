@@ -285,5 +285,5 @@
 | 7. Query cost | Пройдено 2026-11-25 (концептуально, практика з `EXPLAIN` відкладена) | [`lessons/07-query-cost.md`](lessons/07-query-cost.md), результати в `progress.md` |
 | 8. Retention і downsampling | Пройдено 2026-11-29 (теоретично) | Результати й наступна практика в [`progress.md`](progress.md#урок-8-retention-policies-continuous-queries-і-downsampling--пройдено-2026-11-29-теоретично) |
 | 9. Operations | Пройдено 2026-11-30 з практикою в Chronograf | [Конспект](lessons/09-observability-and-incident-response.md) · [Результати](progress.md#урок-9-спостережуваність-та-incident-response) · [TODO з Oil Quality](notes/todo-oil-quality-write-load.md) |
-| 10. Workload review | Не розпочато | Є [карта writers і запитів](notes/system-map.md), окреме рев’ю попереду |
-| 11. Cloud 3 migration | Не розпочато | Сумісність v1 API й перенесення історії попередньо розглянули в [уроці 5](lessons/05-http-api-and-nodejs.md) |
+| 10. Workload review | Пройдено 2026-12-01 практично на робочому коді | [Аудит 21 InfluxQL-функції/шаблону](notes/influxql-backend-audit.md), [розбір Oil Quality write amplification](notes/todo-oil-quality-write-load.md#висновок-2026-12-01) |
+| 11. Cloud 3 migration | Пройдено 2026-12-01 теоретично | [Конспект і план PSL](lessons/11-cloud1-to-influxdb3-migration.md) · [Питання до підтримки](notes/influxdata-support-questions.md) |

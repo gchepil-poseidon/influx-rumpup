@@ -1,0 +1,14 @@
+# Questions for InfluxData Support
+
+We are evaluating a migration from our managed InfluxDB Cloud 1 deployment to InfluxDB 3 Cloud. Our workload includes continuous sensor telemetry, dashboards, and historical recalculations. We can pause production ingestion for 30–60 minutes while gateways buffer telemetry. If time is limited, start with questions 1, 2, 3, 7, and 8.
+
+1. **Is the move worth it for our workload?** Given our Cloud 1 deployment and workload, would you recommend InfluxDB 3 Cloud? Where would you expect a measurable improvement, and where would you expect similar performance?
+2. **What is the support outlook for our Cloud 1 cluster?** Are any changes to support, the SLA, or service availability planned that should affect our migration timeline?
+3. **What would the equivalent setup cost?** Can you use our Cloud 1 metrics to estimate the monthly InfluxDB 3 Cloud bill at typical and peak load, plus the one-time costs of importing our history?
+4. **How should we design a representative POC?** We plan to run our backend in QA with telemetry from about 100 production devices. What configuration and amount of history would make the results useful for estimating full production performance? Which metrics can we validate during the trial?
+5. **Which v1 client behavior carries over?** We use `node-influx` 5.12 with `/write` and `/query`. What should we test for authentication, multiple InfluxQL statements in one request, response format, and partially accepted write batches?
+6. **How should we migrate historical recalculation?** Our backend deletes derived points by `modelId` and time range, writes the recalculated values, and uses `SELECT … INTO` in some jobs. What supported approach in InfluxDB 3 Cloud reliably replaces the old results with the recalculated ones?
+7. **How can we get a full export from managed Cloud 1?** Can you provide a line protocol export or a managed transfer into InfluxDB 3 Cloud that preserves tags, field types, and nanosecond timestamps? How long would it take at our data volume?
+8. **How can we capture the final changes during cutover?** We plan to preload historical data, pause production ingestion, and drain pending writes. Can we export all changes since the initial export, including late-arriving points with old timestamps, overwrites, and deletions? If that export is unavailable, what approach would you recommend for a 30–60 minute cutover window?
+9. **What import throughput should we plan for?** Which API, batch size, and level of concurrency do you recommend for our configuration? How can we verify that Cloud 3 can handle a burst of buffered gateway data when ingestion resumes?
+10. **How can we roll back after reopening ingestion?** If Cloud 3 has already accepted new data and we need to return to Cloud 1, what supported method can transfer those writes back? Can your team assist during the cutover window?
