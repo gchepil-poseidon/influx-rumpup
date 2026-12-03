@@ -13,7 +13,10 @@ This is an introductory call. We run a managed InfluxDB Cloud 1 deployment for c
 
 We did a quick review of our backend against your documentation. If we decide to migrate, we would first run our QA environment against InfluxDB 3. Before that, we want to understand the following points, because they decide how much of our backend we would need to rewrite.
 
-1. **Historical data.** Your migration guides use `influx_inspect export`, which needs access to the data directory. We do not have that access on managed Cloud 1. Can your team export or transfer our history, or should we dual-write and backfill history ourselves through queries?
+1. **Historical data.** Can your team migrate our full history from managed Cloud 1, or would we need to do it ourselves? How difficult is this process in practice?
+
+The next three points are the main risks we found. We could not fully understand them from the documentation, so we would like to confirm them with you.
+
 2. **`SELECT … INTO`.** Our backend mostly uses InfluxDB v1 writes and read-only InfluxQL queries through `node-influx`, which looks compatible. However, some jobs use `SELECT … INTO` to write calculated results back, for example a moving average, and InfluxDB 3 does not support it. Is the processing engine available in the recommended product, and would you use it for this, or should we calculate in our application and write the results?
 3. **Deleting data.** Our backend deletes points by tag (device ID) and time range, then immediately writes recalculated values into the same range. It also drops all series of a replaced device. We see that InfluxDB 3 Enterprise supports asynchronous row deletion by time range and tag. Is the same available in the recommended product? Would a pending delete also remove rows written after the delete request? Is there a practical limit if we need to delete data for many devices?
 4. **Replacing recalculated values.** Your documentation says that overwriting a point with the same table, tag set, and timestamp is not deterministic, and recommends append-only patterns. Given that, and that deletes are asynchronous, what pattern do you recommend for replacing recalculated values for a time range?
