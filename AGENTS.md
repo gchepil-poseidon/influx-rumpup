@@ -45,6 +45,7 @@ The practical outcome is to reduce incidents where schemas, writes, queries, ret
 - [InfluxQL cheat sheet for Cloud 1 / Enterprise v1](INFLUXQL_CHEATSHEET.md)
 - [Lesson 8 TODO for auditing InfluxQL in the work backend](notes/todo-influxql-backend-audit.md) — done, see the [InfluxQL backend audit](notes/influxql-backend-audit.md)
 - [Lesson 8 progress and remaining practice](progress.md#наступні-кроки-після-уроку-8)
+- [Backend audit for the InfluxDB 3 migration](notes/cloud3-migration-code-audit.md)
 
 ## Key references
 

@@ -1,14 +1,19 @@
-# Questions for InfluxData Support
+# Questions for InfluxData
 
-We are evaluating a migration from our managed InfluxDB Cloud 1 deployment to InfluxDB 3 Cloud. Our workload includes continuous sensor telemetry, dashboards, and historical recalculations. We can pause production ingestion for 30–60 minutes while gateways buffer telemetry. If time is limited, start with questions 1, 2, 3, 7, and 8.
+This is an introductory call. We run a managed InfluxDB Cloud 1 deployment for continuous sensor telemetry, dashboards, and historical recalculations, and we are deciding whether to move to InfluxDB 3. We have not chosen a specific InfluxDB 3 product yet.
 
-1. **Is the move worth it for our workload?** Given our Cloud 1 deployment and workload, would you recommend InfluxDB 3 Cloud? Where would you expect a measurable improvement, and where would you expect similar performance?
-2. **What is the support outlook for our Cloud 1 cluster?** Are any changes to support, the SLA, or service availability planned that should affect our migration timeline?
-3. **What would the equivalent setup cost?** Can you use our Cloud 1 metrics to estimate the monthly InfluxDB 3 Cloud bill at typical and peak load, plus the one-time costs of importing our history?
-4. **How should we design a representative POC?** We plan to run our backend in QA with telemetry from about 100 production devices. What configuration and amount of history would make the results useful for estimating full production performance? Which metrics can we validate during the trial?
-5. **Which v1 client behavior carries over?** We use `node-influx` 5.12 with `/write` and `/query`. What should we test for authentication, multiple InfluxQL statements in one request, response format, and partially accepted write batches?
-6. **How should we migrate historical recalculation?** Our backend deletes derived points by `modelId` and time range, writes the recalculated values, and uses `SELECT … INTO` in some jobs. What supported approach in InfluxDB 3 Cloud reliably replaces the old results with the recalculated ones?
-7. **How can we get a full export from managed Cloud 1?** Can you provide a line protocol export or a managed transfer into InfluxDB 3 Cloud that preserves tags, field types, and nanosecond timestamps? How long would it take at our data volume?
-8. **How can we capture the final changes during cutover?** We plan to preload historical data, pause production ingestion, and drain pending writes. Can we export all changes since the initial export, including late-arriving points with old timestamps, overwrites, and deletions? If that export is unavailable, what approach would you recommend for a 30–60 minute cutover window?
-9. **What import throughput should we plan for?** Which API, batch size, and level of concurrency do you recommend for our configuration? How can we verify that Cloud 3 can handle a burst of buffered gateway data when ingestion resumes?
-10. **How can we roll back after reopening ingestion?** If Cloud 3 has already accepted new data and we need to return to Cloud 1, what supported method can transfer those writes back? Can your team assist during the cutover window?
+## 1. Should we migrate, and to what?
+
+1. **Is a move worth it for our workload, and which InfluxDB 3 product would you recommend?** Given our Cloud 1 deployment and workload, which offering fits best: InfluxDB 3 Cloud, Cloud Dedicated, Serverless, or another option? Where would you expect a measurable improvement, and where would you expect similar performance?
+2. **What is the support outlook for our Cloud 1 cluster?** Are any changes to support, the SLA, or service availability planned that should affect our timeline?
+3. **What would the equivalent setup cost?** Could you estimate the monthly cost of the recommended product for a workload like ours, based on our Cloud 1 usage?
+4. **Can we run InfluxDB 3 on-premises without internet access?** Some customers may need our solution deployed on their own servers with no internet connection. Today we can do this with the InfluxDB v1 Docker image. As we understand it, InfluxDB 3 Core is free but is aimed at recent data, so long history would need InfluxDB 3 Enterprise. Is that right? If so, can a commercial Enterprise license be activated fully offline, for example with a license file, given that trial and at-home licenses are activated by email?
+
+## 2. Migration blockers
+
+We did a quick review of our backend against your documentation. If we decide to migrate, we would first run our QA environment against InfluxDB 3. Before that, we want to understand the following points, because they decide how much of our backend we would need to rewrite.
+
+1. **Historical data.** Your migration guides use `influx_inspect export`, which needs access to the data directory. We do not have that access on managed Cloud 1. Can your team export or transfer our history, or should we dual-write and backfill history ourselves through queries?
+2. **`SELECT … INTO`.** Our backend mostly uses InfluxDB v1 writes and read-only InfluxQL queries through `node-influx`, which looks compatible. However, some jobs use `SELECT … INTO` to write calculated results back, for example a moving average, and InfluxDB 3 does not support it. Is the processing engine available in the recommended product, and would you use it for this, or should we calculate in our application and write the results?
+3. **Deleting data.** Our backend deletes points by tag (device ID) and time range, then immediately writes recalculated values into the same range. It also drops all series of a replaced device. We see that InfluxDB 3 Enterprise supports asynchronous row deletion by time range and tag. Is the same available in the recommended product? Would a pending delete also remove rows written after the delete request? Is there a practical limit if we need to delete data for many devices?
+4. **Replacing recalculated values.** Your documentation says that overwriting a point with the same table, tag set, and timestamp is not deterministic, and recommends append-only patterns. Given that, and that deletes are asynchronous, what pattern do you recommend for replacing recalculated values for a time range?
